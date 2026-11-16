@@ -671,19 +671,6 @@ the machine you will be emulating on. */
 #endif
     }
 
-    if(oldptt != (sioa.registers[5] & 2))
-    {
-      oldptt = sioa.registers[5] & 2;
-#ifdef DEBUG
-      printf("ptt=%x\n",oldptt);
-#endif
-      if(oldptt == 2)
-      {
-        txundr_count=10; 
-        Ax25_Out_Cnt=0;
-      }
-    }
-
 /* Here check activity and if none sleep so we're not a cpu hog */
     if(Ax25_In_HasData() || RxCharIn_Idx || ax25rdy || feedflag || abortflag ) activity = 0;
     if(txundr_count ) activity = 0;
@@ -859,6 +846,20 @@ void IO_out (int port, int x)
 
     case 0x19: // SIOA Cmd
       SIO_Cmd_Write( &sioa, x);
+
+      /* Check for PTT Change */
+      if(oldptt != (sioa.registers[5] & 2))
+      {
+        oldptt = sioa.registers[5] & 2;
+#ifdef DEBUG
+        printf("ptt=%x\n",oldptt);
+#endif
+        if(oldptt == 2) /* Radio Keyed */
+        {
+          txundr_count=10; 
+          Ax25_Out_Cnt=0;
+        }
+      }
       break;
 
     case 0x1A: // SIOB Data
